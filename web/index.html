@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchboard — LLM gateway console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--border:#e4e4e7;--text:#18181b;--sub:#52525b;--faint:#a1a1aa;--accent:#0f766e;--accent-soft:#f0fdfa;--warn:#b45309;--bad:#b91c1c;--radius:8px}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.shell{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+/* sidebar */
+aside{border-right:1px solid var(--border);background:var(--surface);padding:20px 12px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px}
+.brand .mark{width:26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;display:grid;place-items:center}
+.brand b{font-size:15px;letter-spacing:-.02em}
+.brand span{display:block;font-size:11px;color:var(--faint);font-weight:500}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--sub);font-weight:500;font-size:13.5px}
+nav a svg{flex:none}
+nav a:hover{background:var(--muted);color:var(--text)}
+nav a.active{background:var(--accent-soft);color:var(--accent)}
+.side-foot{margin-top:auto;padding:12px 8px;border-top:1px solid var(--border);font-size:12px;color:var(--sub)}
+.side-foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}
+/* main */
+main{padding:0 32px 48px;max-width:1180px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:28px}
+.topbar h1{font-size:17px;letter-spacing:-.02em;font-weight:600}
+.topbar p{color:var(--sub);font-size:13px}
+.search{margin-left:auto;position:relative}
+.search input{width:240px;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font:inherit;font-size:13px}
+.search svg{position:absolute;left:9px;top:8px;color:var(--faint)}
+kbd{font-family:"IBM Plex Mono",monospace;font-size:11px;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--muted);color:var(--sub)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.kpi label{font-size:12px;font-weight:500;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.kpi .value{font-size:28px;font-weight:600;letter-spacing:-.03em;margin:6px 0 2px}
+.kpi .delta{font-size:12.5px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
+h2{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.card-head span{font-size:12.5px;color:var(--faint)}
+textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;font-size:13.5px;background:var(--bg)}
+.controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font:inherit;font-size:13px}
+.btn{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:7px 16px;border-radius:6px;font-weight:500;font-size:13.5px}
+.btn:hover{background:#115e59}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:6px;font-weight:500;font-size:13px}
+.btn-ghost:hover{background:var(--muted)}
+.result{margin-top:16px;border:1px solid var(--border);border-radius:6px;padding:14px 16px;background:var(--bg);display:none}
+.result.show{display:block}
+.result .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:8px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--border)}
+.pill.hit{background:var(--accent-soft);color:var(--accent);border-color:#99f6e4}
+.pill.miss{color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg)}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.status.open i{background:var(--bad)}
+.filters{display:flex;gap:6px}
+.filters button{border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:500;color:var(--sub)}
+.filters button[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+.empty{padding:32px;text-align:center;color:var(--faint);font-size:13px}
+.note{font-size:12.5px;color:var(--faint);margin-top:16px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:0 16px 40px}.search input{width:150px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">
+    <span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg></span>
+    <div><b>Switchboard</b><span>LLM gateway</span></div>
+  </div>
+  <nav aria-label="Primary">
+    <a href="#" class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
+    <a href="#playground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m5 3 14 9-14 9V3z"/></svg>Playground</a>
+    <a href="#models"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>Models</a>
+    <a href="#log"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Request log</a>
+  </nav>
+  <div class="side-foot"><span class="dot"></span>Mock provider<br><span style="color:var(--faint)">No API key configured. Answers are labelled simulations; set OPENAI_API_KEY for a real model.</span></div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div><h1>Overview</h1><p>Routing, semantic cache and spend for this session.</p></div>
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Filter request log  ( / )" aria-label="Filter request log">
+    </div>
+  </div>
+
+  <section class="kpis" aria-label="Session metrics">
+    <div class="card kpi"><label>Requests</label><div class="value num" id="k-requests">0</div><div class="delta">this session</div></div>
+    <div class="card kpi"><label>Cache hit rate</label><div class="value num" id="k-hitrate">—</div><div class="delta" id="k-hits">0 hits</div></div>
+    <div class="card kpi"><label>Spend</label><div class="value num" id="k-spend">$0.000000</div><div class="delta">mock catalogue prices</div></div>
+    <div class="card kpi"><label>Avoided by cache</label><div class="value num" id="k-avoided">$0.000000</div><div class="delta">cost of hits, not charged</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" id="playground">
+      <div class="card-head"><h2>Playground</h2><span><kbd>⌘</kbd>+<kbd>Enter</kbd> to run</span></div>
+      <label for="prompt" style="font-size:13px;font-weight:500">Prompt</label>
+      <textarea id="prompt" style="margin-top:6px">What is a token bucket rate limiter?</textarea>
+      <div class="controls">
+        <label style="font-size:13px;color:var(--sub)">Strategy
+          <select id="strategy"><option value="cheapest">Cheapest</option><option value="balanced" selected>Balanced</option><option value="fastest">Fastest</option><option value="best">Best quality</option></select>
+        </label>
+        <label style="font-size:13px;color:var(--sub)">Tenant
+          <select id="tenant"><option>acme</option><option>globex</option><option>initech</option></select>
+        </label>
+        <button class="btn" id="run">Run request</button>
+        <button class="btn-ghost" id="fail-toggle" aria-pressed="false">Simulate mini outage</button>
+      </div>
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+      <p class="note">Try running the same prompt twice, then a near-duplicate (“What is token bucket rate limiter?”). The second call is served from the semantic cache at zero cost. Enable the outage to watch retry and fallback to the next model.</p>
+    </section>
+
+    <section class="card" aria-label="Spend by model">
+      <div class="card-head"><h2>Spend by model</h2><span>USD, session</span></div>
+      <canvas id="chart" width="420" height="190" style="width:100%;height:auto" role="img" aria-label="Bar chart of spend by model"></canvas>
+      <div id="chart-empty" class="empty">No spend yet. Run a request.</div>
+    </section>
+  </div>
+
+  <section class="card" id="models" style="margin-bottom:16px;padding:8px 8px 4px">
+    <div class="card-head" style="padding:12px 12px 0"><h2>Model catalogue</h2><span>Routing signals</span></div>
+    <table>
+      <thead><tr><th>Model</th><th>Tier</th><th>Input /1k</th><th>Output /1k</th><th>Typical latency</th><th>Quality</th><th>Circuit</th></tr></thead>
+      <tbody id="model-rows"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="log" style="padding:8px 8px 4px">
+    <div class="card-head" style="padding:12px 12px 0"><h2>Request log</h2>
+      <div class="filters" role="group" aria-label="Filter by outcome">
+        <button data-filter="all" aria-pressed="true">All</button>
+        <button data-filter="hit" aria-pressed="false">Cache hits</button>
+        <button data-filter="miss" aria-pressed="false">Model calls</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Prompt</th><th>Tenant</th><th>Model</th><th>Outcome</th><th>Similarity</th><th>Cost</th></tr></thead>
+      <tbody id="log-rows"><tr><td colspan="6"><div class="empty">No requests yet.</div></td></tr></tbody>
+    </table>
+  </section>
+  <p class="note">Demo UI for the <span class="mono">llm-gateway-semantic-cache</span> repository. Routing, cache threshold (0.92), pricing and circuit behaviour mirror the Python core; figures are computed in your browser from the mock catalogue.</p>
+</main>
+</div>
+
+<script>
+"use strict";
+const MODELS=[
+ {name:"mock-mini",tier:"cheap",inp:0.00015,out:0.0006,latency:120,quality:0.62},
+ {name:"mock-standard",tier:"balanced",inp:0.001,out:0.003,latency:450,quality:0.85},
+ {name:"mock-premium",tier:"premium",inp:0.005,out:0.015,latency:1200,quality:0.97}];
+const STOP=new Set("a an the is are was were be been to of in on for and or with at by from what how why when where who which can could do does did i you it this that".split(" "));
+const tokens=t=>t.toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>!STOP.has(w))||[];
+function similarity(a,b){const A=new Set(tokens(a)),B=new Set(tokens(b));
+ if(!A.size||!B.size)return 0;let inter=0;A.forEach(w=>{if(B.has(w))inter++});
+ return inter/Math.sqrt(A.size*B.size);}
+function minQuality(p){let s=0.55;if(p.length>600)s+=0.15;else if(p.length>200)s+=0.07;
+ if(/\b(prove|design|architect|debug|optimise|optimize|analyse|analyze|step by step|trade-?off|refactor|algorithm|explain why)\b/i.test(p))s+=0.2;
+ return Math.min(s,0.95);}
+function route(prompt,strategy){
+ const floor=minQuality(prompt);
+ let c=MODELS.filter(m=>m.quality>=floor); if(!c.length)c=[MODELS[2]];
+ const key={cheapest:m=>m.inp+m.out,fastest:m=>m.latency,best:m=>-m.quality,
+  balanced:m=>0.4*(m.inp+m.out)/0.02+0.3*m.latency/1200+0.3*(1-m.quality)}[strategy];
+ return{chain:[...c].sort((a,b)=>key(a)-key(b)),floor};}
+const state={cache:[],log:[],spend:{},outage:false,filter:"all",query:""};
+const $=id=>document.getElementById(id);
+const money=n=>"$"+n.toFixed(6);
+function renderModels(){
+ $("model-rows").innerHTML=MODELS.map(m=>{
+  const open=state.outage&&m.name==="mock-mini";
+  return `<tr><td class="mono">${m.name}</td><td>${m.tier}</td><td class="num">${money(m.inp)}</td><td class="num">${money(m.out)}</td><td class="num">${m.latency} ms</td><td class="num">${m.quality.toFixed(2)}</td><td><span class="status${open?" open":""}"><i></i>${open?"Open":"Closed"}</span></td></tr>`}).join("");}
+function renderLog(){
+ const rows=state.log.filter(r=>(state.filter==="all"||(state.filter==="hit")===r.cached)
+   &&r.prompt.toLowerCase().includes(state.query));
+ $("log-rows").innerHTML=rows.length?rows.map(r=>`<tr><td>${r.prompt.replace(/</g,"&lt;")}</td><td>${r.tenant}</td><td class="mono">${r.model}</td><td><span class="pill ${r.cached?"hit":"miss"}">${r.cached?"cache hit":"model call"}</span></td><td class="num">${r.similarity==null?"—":r.similarity.toFixed(2)}</td><td class="num">${money(r.cost)}</td></tr>`).join("")
+  :`<tr><td colspan="6"><div class="empty">No requests match.</div></td></tr>`;}
+function renderKpis(){
+ const hits=state.log.filter(r=>r.cached).length;
+ $("k-requests").textContent=state.log.length;
+ $("k-hitrate").textContent=state.log.length?Math.round(hits/state.log.length*100)+"%":"—";
+ $("k-hits").textContent=hits+" hit"+(hits===1?"":"s");
+ $("k-spend").textContent=money(state.log.reduce((s,r)=>s+r.cost,0));
+ $("k-avoided").textContent=money(state.log.reduce((s,r)=>s+r.avoided,0));}
+function renderChart(){
+ const entries=MODELS.map(m=>[m.name,state.spend[m.name]||0]);
+ const max=Math.max(...entries.map(e=>e[1]));
+ $("chart-empty").style.display=max>0?"none":"block";
+ const c=$("chart"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+ if(!max)return;
+ entries.forEach(([name,val],i)=>{
+  const y=24+i*56,w=max?(val/max)*250:0;
+  ctx.fillStyle="#52525b";ctx.font="12px Inter,sans-serif";ctx.fillText(name,0,y+4);
+  ctx.fillStyle="#f4f4f5";ctx.fillRect(110,y-9,250,18);
+  ctx.fillStyle="#0f766e";ctx.fillRect(110,y-9,w,18);
+  ctx.fillStyle="#18181b";ctx.fillText(money(val),368,y+4);});}
+function run(){
+ const prompt=$("prompt").value.trim(); if(!prompt)return;
+ const strategy=$("strategy").value,tenant=$("tenant").value;
+ const{chain,floor}=route(prompt,strategy);
+ const scope=chain[0].tier;
+ let best=null,bestSim=0;
+ state.cache.filter(e=>e.scope===scope).forEach(e=>{const s=similarity(prompt,e.prompt);
+  if(s>bestSim){bestSim=s;best=e}});
+ let record;
+ if(best&&bestSim>=0.92){
+  record={prompt,tenant,model:best.model,cached:true,similarity:bestSim,cost:0,avoided:best.cost,attempts:[],answer:best.answer};
+ }else{
+  const attempts=[];let chosen=null;
+  for(const m of chain){attempts.push(m.name);
+   if(state.outage&&m.name==="mock-mini"){attempts.push(m.name,m.name);continue}
+   chosen=m;break}
+  if(!chosen)chosen=chain[chain.length-1];
+  const pTok=Math.max(1,Math.ceil(prompt.length/4)),cTok=24;
+  const cost=pTok/1000*chosen.inp+cTok/1000*chosen.out;
+  const answer=`[mock:${chosen.name}] Based on your prompt, the key point is: ${prompt.slice(0,140)}`;
+  state.cache.push({prompt,model:chosen.name,scope,answer,cost});
+  state.spend[chosen.name]=(state.spend[chosen.name]||0)+cost;
+  record={prompt,tenant,model:chosen.name,cached:false,similarity:null,cost,avoided:0,attempts,answer};}
+ state.log.unshift(record);
+ const r=$("result");r.classList.add("show");
+ r.innerHTML=`<div class="meta"><span class="pill ${record.cached?"hit":"miss"}">${record.cached?"cache hit":"model call"}</span>
+  <span>model <b class="mono">${record.model}</b></span>
+  ${record.cached?`<span>similarity ${record.similarity.toFixed(2)}</span><span>avoided ${money(record.avoided)}</span>`
+   :`<span>attempts ${record.attempts.join(" → ")}</span><span>cost ${money(record.cost)}</span>`}
+  <span>quality floor ${floor.toFixed(2)}</span></div><div>${record.answer.replace(/</g,"&lt;")}</div>`;
+ renderKpis();renderLog();renderChart();}
+$("run").addEventListener("click",run);
+$("prompt").addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter")run()});
+$("fail-toggle").addEventListener("click",e=>{state.outage=!state.outage;
+ e.currentTarget.setAttribute("aria-pressed",state.outage);
+ e.currentTarget.textContent=state.outage?"Mini outage: on":"Simulate mini outage";renderModels();});
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+ state.filter=b.dataset.filter;
+ document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ renderLog();}));
+$("search").addEventListener("input",e=>{state.query=e.target.value.toLowerCase();renderLog()});
+document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement.tagName!=="TEXTAREA"
+ &&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("search").focus()}});
+renderModels();renderChart();
+</script>
+</body>
+</html>

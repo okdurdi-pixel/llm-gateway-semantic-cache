@@ -1,0 +1,3 @@
+# Core is stdlib-only. Optional HTTP adapter:
+fastapi>=0.110
+uvicorn>=0.29
