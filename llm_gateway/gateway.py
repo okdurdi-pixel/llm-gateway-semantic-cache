@@ -9,13 +9,16 @@ responses are stored in the semantic cache.
 """
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass, field
 
 from .accounting import Accountant
 from .cache import SemanticCache, make_scope
 from .circuit import CircuitBreaker
+from .ledger import SqliteLedger
 from .metrics import Metrics
+from .observability import log_request
 from .models import DEFAULT_MODELS, MockProvider, ModelConfig, ProviderError
 from .router import Router
 
@@ -44,12 +47,16 @@ class LLMGateway:
                  cache: SemanticCache | None = None,
                  retries_per_model: int = 2, backoff_base_s: float = 0.05,
                  sleeper=time.sleep, circuit_threshold: int = 3,
-                 circuit_recovery_s: float = 30.0):
+                 circuit_recovery_s: float = 30.0,
+                 ledger: SqliteLedger | None = None,
+                 logger: logging.Logger | None = None):
         self.models = {m.name: m for m in models}
         self.provider = provider or MockProvider(models)
         self.router = Router(models)
         self.cache = cache or SemanticCache()
         self.accountant = Accountant()
+        self.ledger = ledger          # optional durable usage ledger
+        self.logger = logger          # optional structured request log
         self.metrics = Metrics()
         self.retries_per_model = retries_per_model
         self.backoff_base_s = backoff_base_s
@@ -81,13 +88,21 @@ class LLMGateway:
                 self.metrics.inc("llm_gateway_requests_total",
                                  {"model": entry.model, "outcome": "cache_hit"})
                 from .accounting import compute_cost
+                avoided = compute_cost(model_cfg, entry.prompt_tokens,
+                                       entry.completion_tokens)
+                self._record_side_effects(
+                    tenant=tenant, model=entry.model, prompt=prompt,
+                    strategy=strategy, cached=True, cost_usd=0.0,
+                    avoided_cost_usd=avoided,
+                    prompt_tokens=entry.prompt_tokens,
+                    completion_tokens=entry.completion_tokens,
+                    latency_ms=0.0, attempts=0, outcome="cache_hit")
                 return GatewayResponse(
                     text=entry.response, model=entry.model, cached=True,
                     similarity=round(similarity, 4),
                     prompt_tokens=entry.prompt_tokens,
                     completion_tokens=entry.completion_tokens, cost_usd=0.0,
-                    avoided_cost_usd=compute_cost(
-                        model_cfg, entry.prompt_tokens, entry.completion_tokens),
+                    avoided_cost_usd=avoided,
                     latency_ms=0.0, attempts=[], route_reason=decision.reason)
             self.metrics.inc("llm_gateway_cache_misses_total",
                              help_text="Semantic cache misses")
@@ -130,6 +145,12 @@ class LLMGateway:
                 if use_cache:
                     self.cache.store(prompt, resp.text, model_cfg.name, scope,
                                      resp.prompt_tokens, resp.completion_tokens)
+                self._record_side_effects(
+                    tenant=tenant, model=model_cfg.name, prompt=prompt,
+                    strategy=strategy, cached=False, cost_usd=rec.cost_usd,
+                    avoided_cost_usd=0.0, prompt_tokens=resp.prompt_tokens,
+                    completion_tokens=resp.completion_tokens,
+                    latency_ms=resp.latency_ms, attempts=len(attempts))
                 return GatewayResponse(
                     text=resp.text, model=model_cfg.name, cached=False,
                     similarity=None, prompt_tokens=resp.prompt_tokens,
@@ -143,6 +164,38 @@ class LLMGateway:
         raise GatewayError(
             f"all models failed (tried {attempts or 'none - circuits open'}): "
             f"{last_error}")
+
+    # -- v1.1: durable ledger, structured log, cache invalidation -------
+    def _record_side_effects(self, *, tenant, model, prompt, strategy,
+                             cached, cost_usd, avoided_cost_usd,
+                             prompt_tokens, completion_tokens,
+                             latency_ms, attempts, outcome="success"):
+        if self.ledger is not None:
+            self.ledger.record(
+                tenant=tenant, model=model, prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens, cost_usd=cost_usd,
+                avoided_cost_usd=avoided_cost_usd, cached=cached,
+                strategy=strategy)
+        if self.logger is not None:
+            log_request(self.logger, outcome=outcome, tenant=tenant,
+                        model=model, strategy=strategy, prompt=prompt,
+                        cached=cached, cost_usd=cost_usd,
+                        avoided_cost_usd=avoided_cost_usd,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        latency_ms=latency_ms, attempts=attempts)
+
+    def invalidate_cache(self, *, scope: str | None = None,
+                         prompt_contains: str | None = None,
+                         model: str | None = None) -> int:
+        """Drop cached answers matching the filters; returns the count."""
+        removed = self.cache.invalidate(scope=scope,
+                                        prompt_contains=prompt_contains,
+                                        model=model)
+        self.metrics.inc("llm_gateway_cache_invalidations_total",
+                         amount=removed,
+                         help_text="Cache entries invalidated by operators")
+        return removed
 
     def metrics_text(self) -> str:
         stats = self.cache.stats

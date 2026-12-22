@@ -1,0 +1,216 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Switchboard \u2014 LLM Gateway + Semantic Cache",
+    "version": "1.1.0",
+    "description": "Optional FastAPI adapter over the stdlib core. Mock provider by default; OpenAI-compatible provider when OPENAI_API_KEY is set. This file is the checked-in contract; FastAPI also serves /openapi.json at runtime."
+  },
+  "paths": {
+    "/complete": {
+      "post": {
+        "summary": "Complete a prompt (cache \u2192 route \u2192 fallback)",
+        "operationId": "complete",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completion, possibly from semantic cache",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error"
+          },
+          "502": {
+            "description": "All models in the fallback chain failed"
+          }
+        }
+      }
+    },
+    "/cache/invalidate": {
+      "post": {
+        "summary": "Invalidate cached answers by scope / model / prompt substring",
+        "operationId": "invalidateCache",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvalidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{\"invalidated\": n, \"cache_entries\": m}"
+          }
+        }
+      }
+    },
+    "/usage": {
+      "get": {
+        "summary": "Usage and cost totals (durable ledger if configured, else in-memory)",
+        "operationId": "usage",
+        "parameters": [
+          {
+            "name": "tenant",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Totals plus per-tenant breakdown"
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "Prometheus text exposition",
+        "operationId": "metrics",
+        "responses": {
+          "200": {
+            "description": "text/plain Prometheus format",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Liveness + cache size",
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "description": "{\"status\": \"ok\", \"cache_entries\": n}"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CompleteRequest": {
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tenant": {
+            "type": "string",
+            "default": "default"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "cheapest",
+              "fastest",
+              "best",
+              "balanced"
+            ],
+            "default": "balanced"
+          },
+          "system": {
+            "type": "string",
+            "default": ""
+          }
+        }
+      },
+      "InvalidateRequest": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt_contains": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "GatewayResponse": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "cached": {
+            "type": "boolean"
+          },
+          "similarity": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "prompt_tokens": {
+            "type": "integer"
+          },
+          "completion_tokens": {
+            "type": "integer"
+          },
+          "cost_usd": {
+            "type": "number"
+          },
+          "avoided_cost_usd": {
+            "type": "number"
+          },
+          "latency_ms": {
+            "type": "number"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "route_reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -7,253 +7,414 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--border:#e4e4e7;--text:#18181b;--sub:#52525b;--faint:#a1a1aa;--accent:#0f766e;--accent-soft:#f0fdfa;--warn:#b45309;--bad:#b91c1c;--radius:8px}
+:root{--accent:#0F766E;--accent-soft:#f0fdfa}
+:root{--bg:#fafafa;--surface:#fff;--muted:#f4f4f5;--border:#e4e4e7;--border-strong:#d4d4d8;--text:#18181b;--sub:#52525b;--faint:#a1a1aa;--warn:#b45309;--warn-soft:#fffbeb;--bad:#b91c1c;--bad-soft:#fef2f2;--ok:#15803d;--ok-soft:#f0fdf4;--radius:8px}
 *{box-sizing:border-box;margin:0}
-body{font-family:Inter,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
-.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-variant-numeric:tabular-nums}
 .num{font-variant-numeric:tabular-nums}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.shell{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
-/* sidebar */
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
 aside{border-right:1px solid var(--border);background:var(--surface);padding:20px 12px;display:flex;flex-direction:column;gap:24px;position:sticky;top:0;height:100vh}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px}
-.brand .mark{width:26px;height:26px;border-radius:6px;background:var(--accent);color:#fff;display:grid;place-items:center}
-.brand b{font-size:15px;letter-spacing:-.02em}
-.brand span{display:block;font-size:11px;color:var(--faint);font-weight:500}
+.brand .mark{width:28px;height:28px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.brand b{font-size:15px;letter-spacing:-.02em;display:block;line-height:1.2}
+.brand span{font-size:11px;color:var(--faint);font-weight:500}
 nav{display:flex;flex-direction:column;gap:2px}
-nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--sub);font-weight:500;font-size:13.5px}
-nav a svg{flex:none}
-nav a:hover{background:var(--muted);color:var(--text)}
-nav a.active{background:var(--accent-soft);color:var(--accent)}
+nav button,nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:6px;color:var(--sub);font-weight:500;font-size:13.5px;background:none;border:0;text-align:left;width:100%}
+nav button:hover,nav a:hover{background:var(--muted);color:var(--text)}
+nav button.active{background:var(--accent-soft);color:var(--accent)}
+nav svg{flex:none}
 .side-foot{margin-top:auto;padding:12px 8px;border-top:1px solid var(--border);font-size:12px;color:var(--sub)}
-.side-foot .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px}
-/* main */
-main{padding:0 32px 48px;max-width:1180px;width:100%;margin:0 auto}
-.topbar{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--border);margin-bottom:28px}
-.topbar h1{font-size:17px;letter-spacing:-.02em;font-weight:600}
-.topbar p{color:var(--sub);font-size:13px}
-.search{margin-left:auto;position:relative}
-.search input{width:240px;padding:7px 10px 7px 32px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font:inherit;font-size:13px}
-.search svg{position:absolute;left:9px;top:8px;color:var(--faint)}
-kbd{font-family:"IBM Plex Mono",monospace;font-size:11px;border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--muted);color:var(--sub)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
-.kpi label{font-size:12px;font-weight:500;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
-.kpi .value{font-size:28px;font-weight:600;letter-spacing:-.03em;margin:6px 0 2px}
-.kpi .delta{font-size:12.5px;color:var(--sub)}
-.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-bottom:16px}
-h2{font-size:14px;font-weight:600;letter-spacing:-.01em}
-.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:16px}
-.card-head span{font-size:12.5px;color:var(--faint)}
-textarea{width:100%;min-height:76px;resize:vertical;border:1px solid var(--border);border-radius:6px;padding:10px 12px;font:inherit;font-size:13.5px;background:var(--bg)}
-.controls{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
-select{padding:7px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);font:inherit;font-size:13px}
-.btn{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:7px 16px;border-radius:6px;font-weight:500;font-size:13.5px}
-.btn:hover{background:#115e59}
-.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:7px 12px;border-radius:6px;font-weight:500;font-size:13px}
-.btn-ghost:hover{background:var(--muted)}
-.result{margin-top:16px;border:1px solid var(--border);border-radius:6px;padding:14px 16px;background:var(--bg);display:none}
-.result.show{display:block}
-.result .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:8px}
-.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid var(--border)}
-.pill.hit{background:var(--accent-soft);color:var(--accent);border-color:#99f6e4}
-.pill.miss{color:var(--sub)}
+.side-foot .mono{font-size:11.5px}
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.topbar h1{font-size:16px;letter-spacing:-.02em}
+.topbar .crumb{color:var(--faint);font-size:13px}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:3px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--sub)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.pill.warn .dot{background:var(--warn)}
+.pill.bad .dot{background:var(--bad)}
+.content{padding:24px 28px 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;max-width:1440px;width:100%;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.card-h h2{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.card-h .hint{font-size:12px;color:var(--faint)}
+.card-h .spacer{flex:1}
+.card-b{padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.stat .label{font-size:11.5px;font-weight:500;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.stat .value{font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:2px}
+.stat .sub{font-size:12px;color:var(--faint)}
+label.f{display:block;font-size:12.5px;font-weight:500;color:var(--sub);margin-bottom:6px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--text)}
+textarea{resize:vertical;min-height:64px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:120px}
+.row>.narrow{flex:0 0 auto;min-width:0}
+.btn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;padding:8px 14px;border-radius:6px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
+.btn:hover{background:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad);border-color:#fecaca}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.small{padding:4px 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--muted);color:var(--sub)}
+.chip.accent{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.chip.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.chip.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.chip.bad{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--border)}
-td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
-tr:last-child td{border-bottom:none}
-tbody tr:hover{background:var(--bg)}
-.status{display:inline-flex;align-items:center;gap:6px;font-weight:500}
-.status i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.status.open i{background:var(--bad)}
-.filters{display:flex;gap:6px}
-.filters button{border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 12px;font-size:12.5px;font-weight:500;color:var(--sub)}
-.filters button[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
-.empty{padding:32px;text-align:center;color:var(--faint);font-size:13px}
-.note{font-size:12.5px;color:var(--faint);margin-top:16px}
-@media(max-width:900px){.shell{grid-template-columns:1fr}aside{display:none}.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}main{padding:0 16px 40px}.search input{width:150px}}
+th{text-align:left;font-size:11.5px;font-weight:500;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border-bottom:1px solid var(--border)}
+td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.empty{padding:22px 18px;text-align:center;color:var(--faint);font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px}
+.kv dt{color:var(--sub)}
+.kv dd{text-align:right;font-weight:500}
+.switch{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;cursor:pointer;padding:7px 0}
+.switch input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--border-strong);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{left:16px}
+.switch .desc{display:block;font-size:12px;color:var(--faint);font-weight:400}
+.log{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;line-height:1.65;background:#18181b;color:#e4e4e7;border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow-y:auto}
+.log .dim{color:#a1a1aa}.log .good{color:#4ade80}.log .bad{color:#f87171}.log .warn{color:#fbbf24}
+.timeline{list-style:none;padding:0}
+.timeline li{display:flex;gap:12px;position:relative;padding:0 0 18px 0}
+.timeline li::before{content:"";position:absolute;left:7px;top:20px;bottom:0;width:1px;background:var(--border)}
+.timeline li:last-child{padding-bottom:2px}
+.timeline li:last-child::before{display:none}
+.timeline .node{width:15px;height:15px;border-radius:50%;border:2px solid var(--border-strong);background:var(--surface);flex:none;margin-top:2px;z-index:1}
+.timeline li.done .node{background:var(--accent);border-color:var(--accent)}
+.timeline li.fail .node{background:var(--bad);border-color:var(--bad)}
+.timeline li.comp .node{background:var(--warn);border-color:var(--warn)}
+.timeline li.pending{opacity:.45}
+.timeline .t-title{font-weight:500;font-size:13.5px}
+.timeline .t-sub{font-size:12.5px;color:var(--sub)}
+.meter{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s}
+.meter.low>i{background:var(--bad)}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:6px;overflow:hidden}
+.seg button{padding:6px 12px;font-size:13px;font-weight:500;background:var(--surface);border:0;color:var(--sub)}
+.seg button.active{background:var(--accent);color:#fff}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.preset{font-size:12.5px;padding:5px 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--sub)}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+svg.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.note{font-size:12.5px;color:var(--sub);background:var(--muted);border:1px solid var(--border);border-radius:8px;padding:10px 14px}
+@media(max-width:1100px){.content{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.shell{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}nav{flex-direction:row;flex-wrap:wrap}.side-foot{display:none}.content{padding:16px}.topbar{padding:12px 16px}}
+
 </style>
 </head>
 <body>
 <div class="shell">
 <aside>
-  <div class="brand">
-    <span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg></span>
-    <div><b>Switchboard</b><span>LLM gateway</span></div>
-  </div>
-  <nav aria-label="Primary">
-    <a href="#" class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</a>
-    <a href="#playground"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m5 3 14 9-14 9V3z"/></svg>Playground</a>
-    <a href="#models"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>Models</a>
-    <a href="#log"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Request log</a>
+  <div class="brand"><span class="mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h13M21 18h-1"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="19" cy="18" r="2"/></svg></span><span><b>Switchboard</b><span>LLM gateway</span></span></div>
+  <nav aria-label="Sections">
+    <button class="active" data-nav="simulator"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3l14 9-14 9V3z"/></svg>Simulator</button>
+    <button data-nav="cache"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Semantic cache</button>
+    <button data-nav="ledger"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V2H6.5A2.5 2.5 0 004 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>Cost ledger</button>
+    <button data-nav="models"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Models &amp; breakers</button>
   </nav>
-  <div class="side-foot"><span class="dot"></span>Mock provider<br><span style="color:var(--faint)">No API key configured. Answers are labelled simulations; set OPENAI_API_KEY for a real model.</span></div>
+  <div class="side-foot">Core: Python, stdlib only<br><span class="mono">llm_gateway/</span> · 35 tests<br>Mock provider — no API keys.<br>Logic below mirrors the core.</div>
 </aside>
-
 <main>
   <div class="topbar">
-    <div><h1>Overview</h1><p>Routing, semantic cache and spend for this session.</p></div>
-    <div class="search">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="search" type="search" placeholder="Filter request log  ( / )" aria-label="Filter request log">
+    <span class="crumb">Gateway /</span><h1>Request simulator</h1>
+    <span class="spacer"></span>
+    <span class="pill" id="health-pill"><span class="dot"></span><span id="health-text">all breakers closed</span></span>
+    <button class="btn small" id="reset">Reset state</button>
+  </div>
+  <div class="content">
+    <div class="col">
+      <section class="stats" aria-label="Key metrics">
+        <div class="stat"><div class="label">Requests</div><div class="value num" id="st-requests">0</div><div class="sub" id="st-requests-sub">this session</div></div>
+        <div class="stat"><div class="label">Cache hit rate</div><div class="value num" id="st-hitrate">—</div><div class="sub" id="st-hitrate-sub">0 hits / 0 lookups</div></div>
+        <div class="stat"><div class="label">Spend</div><div class="value num" id="st-spend">$0.000000</div><div class="sub">mock catalogue prices</div></div>
+        <div class="stat"><div class="label">Avoided by cache</div><div class="value num" id="st-avoided">$0.000000</div><div class="sub">ledgered, not estimated</div></div>
+      </section>
+
+      <section class="card" id="simulator">
+        <div class="card-h"><h2>Send a request</h2><span class="hint">route → cache lookup → retry/fallback</span><span class="spacer"></span><span class="chip accent">mock provider</span></div>
+        <div class="card-b">
+          <label class="f" for="prompt">Prompt</label>
+          <textarea id="prompt">What is a token bucket rate limiter?</textarea>
+          <div class="preset-row" role="group" aria-label="Preset prompts">
+            <button class="preset" data-preset="What is token bucket rate limiter?">Near-duplicate (cache hit)</button>
+            <button class="preset" data-preset="Design and analyse the trade-offs of a distributed rate limiter; explain why sliding windows differ from token buckets, step by step.">Complex prompt (quality floor rises)</button>
+            <button class="preset" data-preset="Summarise idempotency keys in payments">Unrelated prompt (miss)</button>
+          </div>
+          <div class="row" style="margin-top:16px">
+            <div><label class="f" for="tenant">Tenant</label>
+              <select id="tenant"><option>acme</option><option>globex</option><option>initech</option></select></div>
+            <div><label class="f" for="strategy">Routing strategy</label>
+              <select id="strategy"><option value="cheapest">cheapest</option><option value="fastest">fastest</option><option value="best">best</option><option value="balanced" selected>balanced</option></select></div>
+            <div><label class="f" for="threshold">Cache threshold <span class="mono" id="threshold-val">0.92</span></label>
+              <input type="range" id="threshold" min="0.50" max="1.00" step="0.01" value="0.92" style="width:100%;accent-color:var(--accent)"></div>
+            <div class="narrow"><button class="btn primary" id="send">Send request</button></div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="switch"><input type="checkbox" id="outage"> <span>Simulate mock-mini outage<span class="desc">Every call fails with a retryable 503 — watch retries, fallback, and the breaker open after 3 failures.</span></span></label>
+            <label class="switch"><input type="checkbox" id="use-cache" checked> <span>Use semantic cache<span class="desc">Uncheck to bypass lookup and store (use_cache=False).</span></span></label>
+          </div>
+          <div id="result" aria-live="polite" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Cost per request</h2><span class="hint">spend vs avoided (cache hits)</span><span class="spacer"></span>
+          <span class="legend"><span><i style="background:var(--accent)"></i>spend</span><span><i style="background:#d4d4d8"></i>avoided</span></span></div>
+        <div class="card-b" id="chart-wrap"><div class="empty">Send a request to see the chart.</div></div>
+      </section>
+
+      <section class="card" id="ledger">
+        <div class="card-h"><h2>Cost ledger</h2><span class="hint">per tenant · mirrors SqliteLedger totals</span></div>
+        <div id="ledger-wrap"><div class="empty">No usage yet.</div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><h2>Request log</h2><span class="hint">structured fields, prompt fingerprint only</span></div>
+        <div class="card-b"><div class="log" id="reqlog" aria-live="polite"><span class="dim">No requests yet. Logs never contain prompt text — only a SHA-256 fingerprint prefix.</span></div></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <div class="card-h"><h2>Routing inspector</h2></div>
+        <div class="card-b" id="inspector"><div class="empty">Send a request to inspect the decision.</div></div>
+      </section>
+
+      <section class="card" id="models">
+        <div class="card-h"><h2>Models &amp; circuit breakers</h2></div>
+        <div id="models-wrap"></div>
+        <div class="card-b" style="padding-top:0"><p class="note">Breaker opens after 3 consecutive failures; one half-open probe after the recovery window (10s here, 30s in the core default).</p></div>
+      </section>
+
+      <section class="card" id="cache">
+        <div class="card-h"><h2>Semantic cache</h2><span class="spacer"></span><span class="chip" id="cache-count">0 entries</span></div>
+        <div class="card-b" style="padding-bottom:6px">
+          <div class="row">
+            <div><label class="f" for="invalidate-q">Invalidate by prompt substring</label>
+              <input type="text" id="invalidate-q" placeholder="e.g. token bucket"></div>
+            <div class="narrow"><button class="btn danger" id="invalidate-btn">Invalidate</button></div>
+          </div>
+          <p class="note" style="margin-top:12px" id="invalidate-note">Entries are scoped by model tier + system-prompt hash. A cheap answer is never served to a premium request.</p>
+        </div>
+        <div id="cache-wrap"><div class="empty">Cache is empty.</div></div>
+      </section>
     </div>
   </div>
-
-  <section class="kpis" aria-label="Session metrics">
-    <div class="card kpi"><label>Requests</label><div class="value num" id="k-requests">0</div><div class="delta">this session</div></div>
-    <div class="card kpi"><label>Cache hit rate</label><div class="value num" id="k-hitrate">—</div><div class="delta" id="k-hits">0 hits</div></div>
-    <div class="card kpi"><label>Spend</label><div class="value num" id="k-spend">$0.000000</div><div class="delta">mock catalogue prices</div></div>
-    <div class="card kpi"><label>Avoided by cache</label><div class="value num" id="k-avoided">$0.000000</div><div class="delta">cost of hits, not charged</div></div>
-  </section>
-
-  <div class="grid">
-    <section class="card" id="playground">
-      <div class="card-head"><h2>Playground</h2><span><kbd>⌘</kbd>+<kbd>Enter</kbd> to run</span></div>
-      <label for="prompt" style="font-size:13px;font-weight:500">Prompt</label>
-      <textarea id="prompt" style="margin-top:6px">What is a token bucket rate limiter?</textarea>
-      <div class="controls">
-        <label style="font-size:13px;color:var(--sub)">Strategy
-          <select id="strategy"><option value="cheapest">Cheapest</option><option value="balanced" selected>Balanced</option><option value="fastest">Fastest</option><option value="best">Best quality</option></select>
-        </label>
-        <label style="font-size:13px;color:var(--sub)">Tenant
-          <select id="tenant"><option>acme</option><option>globex</option><option>initech</option></select>
-        </label>
-        <button class="btn" id="run">Run request</button>
-        <button class="btn-ghost" id="fail-toggle" aria-pressed="false">Simulate mini outage</button>
-      </div>
-      <div class="result" id="result" role="status" aria-live="polite"></div>
-      <p class="note">Try running the same prompt twice, then a near-duplicate (“What is token bucket rate limiter?”). The second call is served from the semantic cache at zero cost. Enable the outage to watch retry and fallback to the next model.</p>
-    </section>
-
-    <section class="card" aria-label="Spend by model">
-      <div class="card-head"><h2>Spend by model</h2><span>USD, session</span></div>
-      <canvas id="chart" width="420" height="190" style="width:100%;height:auto" role="img" aria-label="Bar chart of spend by model"></canvas>
-      <div id="chart-empty" class="empty">No spend yet. Run a request.</div>
-    </section>
-  </div>
-
-  <section class="card" id="models" style="margin-bottom:16px;padding:8px 8px 4px">
-    <div class="card-head" style="padding:12px 12px 0"><h2>Model catalogue</h2><span>Routing signals</span></div>
-    <table>
-      <thead><tr><th>Model</th><th>Tier</th><th>Input /1k</th><th>Output /1k</th><th>Typical latency</th><th>Quality</th><th>Circuit</th></tr></thead>
-      <tbody id="model-rows"></tbody>
-    </table>
-  </section>
-
-  <section class="card" id="log" style="padding:8px 8px 4px">
-    <div class="card-head" style="padding:12px 12px 0"><h2>Request log</h2>
-      <div class="filters" role="group" aria-label="Filter by outcome">
-        <button data-filter="all" aria-pressed="true">All</button>
-        <button data-filter="hit" aria-pressed="false">Cache hits</button>
-        <button data-filter="miss" aria-pressed="false">Model calls</button>
-      </div>
-    </div>
-    <table>
-      <thead><tr><th>Prompt</th><th>Tenant</th><th>Model</th><th>Outcome</th><th>Similarity</th><th>Cost</th></tr></thead>
-      <tbody id="log-rows"><tr><td colspan="6"><div class="empty">No requests yet.</div></td></tr></tbody>
-    </table>
-  </section>
-  <p class="note">Demo UI for the <span class="mono">llm-gateway-semantic-cache</span> repository. Routing, cache threshold (0.92), pricing and circuit behaviour mirror the Python core; figures are computed in your browser from the mock catalogue.</p>
 </main>
 </div>
-
 <script>
 "use strict";
+/* Mirrors llm_gateway/: router.py, cache.py, circuit.py, accounting.py.
+   Embedding hash differs (FNV-1a vs SHA-256); mechanics are the same. */
 const MODELS=[
  {name:"mock-mini",tier:"cheap",inp:0.00015,out:0.0006,latency:120,quality:0.62},
  {name:"mock-standard",tier:"balanced",inp:0.001,out:0.003,latency:450,quality:0.85},
  {name:"mock-premium",tier:"premium",inp:0.005,out:0.015,latency:1200,quality:0.97}];
 const STOP=new Set("a an the is are was were be been to of in on for and or with at by from what how why when where who which can could do does did i you it this that".split(" "));
-const tokens=t=>t.toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>!STOP.has(w))||[];
-function similarity(a,b){const A=new Set(tokens(a)),B=new Set(tokens(b));
- if(!A.size||!B.size)return 0;let inter=0;A.forEach(w=>{if(B.has(w))inter++});
- return inter/Math.sqrt(A.size*B.size);}
-function minQuality(p){let s=0.55;if(p.length>600)s+=0.15;else if(p.length>200)s+=0.07;
- if(/\b(prove|design|architect|debug|optimise|optimize|analyse|analyze|step by step|trade-?off|refactor|algorithm|explain why)\b/i.test(p))s+=0.2;
- return Math.min(s,0.95);}
+const tokenize=t=>(t.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(x=>!STOP.has(x));
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h}
+function embed(text,dim=256){const toks=tokenize(text),feats=new Map();
+ toks.forEach(t=>feats.set(t,(feats.get(t)||0)+1));
+ for(let i=0;i+1<toks.length;i++){const b=toks[i]+" "+toks[i+1];feats.set(b,(feats.get(b)||0)+1)}
+ const v=new Float64Array(dim);
+ feats.forEach((count,feat)=>{const h=fnv(feat),idx=h%dim,sign=(h>>8&1)?1:-1,w=feat.includes(" ")?0.5:1;
+  v[idx]+=sign*w*(1+Math.log(count))});
+ const norm=Math.sqrt([...v].reduce((a,x)=>a+x*x,0));
+ return norm?[...v].map(x=>x/norm):[...v]}
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const COMPLEX=/\b(prove|design|architect|debug|optimise|optimize|analyse|analyze|step by step|trade-?off|refactor|algorithm|explain why)\b/i;
+function inferFloor(p){let s=0.55;if(p.length>600)s+=0.15;else if(p.length>200)s+=0.07;
+ if(COMPLEX.test(p))s+=0.2;if((p.match(/\?/g)||[]).length>=3)s+=0.05;return Math.min(s,0.95)}
 function route(prompt,strategy){
- const floor=minQuality(prompt);
- let c=MODELS.filter(m=>m.quality>=floor); if(!c.length)c=[MODELS[2]];
- const key={cheapest:m=>m.inp+m.out,fastest:m=>m.latency,best:m=>-m.quality,
-  balanced:m=>0.4*(m.inp+m.out)/0.02+0.3*m.latency/1200+0.3*(1-m.quality)}[strategy];
- return{chain:[...c].sort((a,b)=>key(a)-key(b)),floor};}
-const state={cache:[],log:[],spend:{},outage:false,filter:"all",query:""};
-const $=id=>document.getElementById(id);
-const money=n=>"$"+n.toFixed(6);
-function renderModels(){
- $("model-rows").innerHTML=MODELS.map(m=>{
-  const open=state.outage&&m.name==="mock-mini";
-  return `<tr><td class="mono">${m.name}</td><td>${m.tier}</td><td class="num">${money(m.inp)}</td><td class="num">${money(m.out)}</td><td class="num">${m.latency} ms</td><td class="num">${m.quality.toFixed(2)}</td><td><span class="status${open?" open":""}"><i></i>${open?"Open":"Closed"}</span></td></tr>`}).join("");}
-function renderLog(){
- const rows=state.log.filter(r=>(state.filter==="all"||(state.filter==="hit")===r.cached)
-   &&r.prompt.toLowerCase().includes(state.query));
- $("log-rows").innerHTML=rows.length?rows.map(r=>`<tr><td>${r.prompt.replace(/</g,"&lt;")}</td><td>${r.tenant}</td><td class="mono">${r.model}</td><td><span class="pill ${r.cached?"hit":"miss"}">${r.cached?"cache hit":"model call"}</span></td><td class="num">${r.similarity==null?"—":r.similarity.toFixed(2)}</td><td class="num">${money(r.cost)}</td></tr>`).join("")
-  :`<tr><td colspan="6"><div class="empty">No requests match.</div></td></tr>`;}
-function renderKpis(){
- const hits=state.log.filter(r=>r.cached).length;
- $("k-requests").textContent=state.log.length;
- $("k-hitrate").textContent=state.log.length?Math.round(hits/state.log.length*100)+"%":"—";
- $("k-hits").textContent=hits+" hit"+(hits===1?"":"s");
- $("k-spend").textContent=money(state.log.reduce((s,r)=>s+r.cost,0));
- $("k-avoided").textContent=money(state.log.reduce((s,r)=>s+r.avoided,0));}
-function renderChart(){
- const entries=MODELS.map(m=>[m.name,state.spend[m.name]||0]);
- const max=Math.max(...entries.map(e=>e[1]));
- $("chart-empty").style.display=max>0?"none":"block";
- const c=$("chart"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
- if(!max)return;
- entries.forEach(([name,val],i)=>{
-  const y=24+i*56,w=max?(val/max)*250:0;
-  ctx.fillStyle="#52525b";ctx.font="12px Inter,sans-serif";ctx.fillText(name,0,y+4);
-  ctx.fillStyle="#f4f4f5";ctx.fillRect(110,y-9,250,18);
-  ctx.fillStyle="#0f766e";ctx.fillRect(110,y-9,w,18);
-  ctx.fillStyle="#18181b";ctx.fillText(money(val),368,y+4);});}
-function run(){
- const prompt=$("prompt").value.trim(); if(!prompt)return;
- const strategy=$("strategy").value,tenant=$("tenant").value;
- const{chain,floor}=route(prompt,strategy);
- const scope=chain[0].tier;
- let best=null,bestSim=0;
- state.cache.filter(e=>e.scope===scope).forEach(e=>{const s=similarity(prompt,e.prompt);
-  if(s>bestSim){bestSim=s;best=e}});
- let record;
- if(best&&bestSim>=0.92){
-  record={prompt,tenant,model:best.model,cached:true,similarity:bestSim,cost:0,avoided:best.cost,attempts:[],answer:best.answer};
- }else{
-  const attempts=[];let chosen=null;
-  for(const m of chain){attempts.push(m.name);
-   if(state.outage&&m.name==="mock-mini"){attempts.push(m.name,m.name);continue}
-   chosen=m;break}
-  if(!chosen)chosen=chain[chain.length-1];
-  const pTok=Math.max(1,Math.ceil(prompt.length/4)),cTok=24;
-  const cost=pTok/1000*chosen.inp+cTok/1000*chosen.out;
-  const answer=`[mock:${chosen.name}] Based on your prompt, the key point is: ${prompt.slice(0,140)}`;
-  state.cache.push({prompt,model:chosen.name,scope,answer,cost});
-  state.spend[chosen.name]=(state.spend[chosen.name]||0)+cost;
-  record={prompt,tenant,model:chosen.name,cached:false,similarity:null,cost,avoided:0,attempts,answer};}
- state.log.unshift(record);
- const r=$("result");r.classList.add("show");
- r.innerHTML=`<div class="meta"><span class="pill ${record.cached?"hit":"miss"}">${record.cached?"cache hit":"model call"}</span>
-  <span>model <b class="mono">${record.model}</b></span>
-  ${record.cached?`<span>similarity ${record.similarity.toFixed(2)}</span><span>avoided ${money(record.avoided)}</span>`
-   :`<span>attempts ${record.attempts.join(" → ")}</span><span>cost ${money(record.cost)}</span>`}
-  <span>quality floor ${floor.toFixed(2)}</span></div><div>${record.answer.replace(/</g,"&lt;")}</div>`;
- renderKpis();renderLog();renderChart();}
-$("run").addEventListener("click",run);
-$("prompt").addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="Enter")run()});
-$("fail-toggle").addEventListener("click",e=>{state.outage=!state.outage;
- e.currentTarget.setAttribute("aria-pressed",state.outage);
- e.currentTarget.textContent=state.outage?"Mini outage: on":"Simulate mini outage";renderModels();});
-document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
- state.filter=b.dataset.filter;
- document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
- renderLog();}));
-$("search").addEventListener("input",e=>{state.query=e.target.value.toLowerCase();renderLog()});
-document.addEventListener("keydown",e=>{if(e.key==="/"&&document.activeElement.tagName!=="TEXTAREA"
- &&document.activeElement.tagName!=="INPUT"){e.preventDefault();$("search").focus()}});
-renderModels();renderChart();
+ const floor=inferFloor(prompt);
+ let cand=MODELS.filter(m=>m.quality>=floor),reason;
+ if(!cand.length){cand=[MODELS.reduce((a,b)=>b.quality>a.quality?b:a)];
+  reason=`no model meets quality>=${floor.toFixed(2)}; using best available`}
+ else reason=`strategy=${strategy}, quality floor=${floor.toFixed(2)}, ${cand.length} candidate(s)`;
+ const key={cheapest:m=>[m.inp+m.out,-m.quality],fastest:m=>[m.latency,-m.quality],
+  best:m=>[-m.quality,m.inp],
+  balanced:m=>{const mc=Math.max(...cand.map(x=>x.inp+x.out)),ml=Math.max(...cand.map(x=>x.latency));
+   return[0.4*(m.inp+m.out)/mc+0.3*m.latency/ml+0.3*(1-m.quality)]}}[strategy];
+ const chain=[...cand].sort((a,b)=>{const ka=key(a),kb=key(b);
+  for(let i=0;i<ka.length;i++)if(ka[i]!==kb[i])return ka[i]-kb[i];return 0});
+ return{chain,floor,reason}}
+const estTokens=t=>Math.max(1,Math.ceil(t.length/4));
+const cost=(m,pt,ct)=>pt/1000*m.inp+ct/1000*m.out;
+const fmt$=v=>"$"+v.toFixed(6);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let state;
+function reset(){state={cache:[],lookups:0,hits:0,misses:0,invalidations:0,
+ breakers:Object.fromEntries(MODELS.map(m=>[m.name,{state:"closed",fails:0,openedAt:0,rejected:0}])),
+ tenants:{},history:[],requests:0,spend:0,avoided:0};render()}
+function breakerAllow(name){const b=state.breakers[name],now=Date.now();
+ if(b.state==="open"&&now-b.openedAt>=10000){b.state="half_open";return true}
+ if(b.state==="open"){b.rejected++;return false}
+ return true}
+function breakerFail(name){const b=state.breakers[name];b.fails++;
+ if(b.state==="half_open"||b.fails>=3){b.state="open";b.openedAt=Date.now()}}
+function breakerOk(name){const b=state.breakers[name];b.fails=0;b.state="closed"}
+
+function complete(){
+ const prompt=document.getElementById("prompt").value.trim();
+ const tenant=document.getElementById("tenant").value;
+ const strategy=document.getElementById("strategy").value;
+ const threshold=parseFloat(document.getElementById("threshold").value);
+ const outage=document.getElementById("outage").checked;
+ const useCache=document.getElementById("use-cache").checked;
+ if(!prompt)return;
+ const decision=route(prompt,strategy);
+ const scope=decision.chain[0].tier+":e3b0c44298fc"; /* sha256("")[:12] */
+ state.requests++;
+ let result=null;
+ if(useCache){
+  state.lookups++;
+  const qv=embed(prompt);let best=null,bestSim=-1;
+  state.cache.forEach(e=>{if(e.scope!==scope)return;const s=dot(qv,e.vec);
+   if(s>bestSim){bestSim=s;best=e}});
+  if(best&&bestSim>=threshold){
+   state.hits++;best.hits++;
+   const m=MODELS.find(x=>x.name===best.model);
+   const avoided=cost(m,best.pt,best.ct);
+   result={model:best.model,cached:true,similarity:bestSim,attempts:[],
+    pt:best.pt,ct:best.ct,cost:0,avoided,text:best.response,latency:0};
+  }else state.misses++;
+ }
+ if(!result){
+  const attempts=[];let lastErr=null;
+  outer:for(const m of decision.chain){
+   for(let attempt=0;attempt<3;attempt++){
+    if(!breakerAllow(m.name))break;
+    attempts.push(m.name);
+    if(outage&&m.name==="mock-mini"){breakerFail(m.name);lastErr="mock-mini simulated 503";continue}
+    breakerOk(m.name);
+    const text=`[mock:${m.name}] Based on your prompt, the key point is: ${prompt.slice(0,160)}`;
+    const pt=estTokens(prompt),ct=estTokens(text);
+    result={model:m.name,cached:false,similarity:null,attempts,pt,ct,
+     cost:cost(m,pt,ct),avoided:0,text,latency:m.latency};
+    if(useCache){state.cache=state.cache.filter(e=>!(e.scope===scope&&e.prompt===prompt));
+     state.cache.push({prompt,response:text,model:m.name,scope,vec:embed(prompt),hits:0,pt,ct,at:Date.now()});
+     while(state.cache.length>512)state.cache.shift()}
+    break outer;
+   }
+  }
+  if(!result)result={error:`all models failed (tried ${attempts.join(", ")||"none — circuits open"}): ${lastErr}`,
+   attempts,model:decision.chain[0].name,cached:false,cost:0,avoided:0,pt:0,ct:0};
+ }
+ const t=state.tenants[tenant]||(state.tenants[tenant]={requests:0,hits:0,pt:0,ct:0,cost:0,avoided:0});
+ t.requests++;t.pt+=result.pt||0;t.ct+=result.ct||0;t.cost+=result.cost;t.avoided+=result.avoided;
+ if(result.cached)t.hits++;
+ state.spend+=result.cost;state.avoided+=result.avoided;
+ state.history.push({cost:result.cost,avoided:result.avoided,cached:!!result.cached});
+ logRequest(tenant,strategy,prompt,result);
+ render(decision,scope,result,threshold);
+}
+function logRequest(tenant,strategy,prompt,r){
+ const el=document.getElementById("reqlog");
+ if(state.requests===1)el.innerHTML="";
+ const fp=fnv(prompt).toString(16).padStart(8,"0").slice(0,8);
+ const outcome=r.error?"failure":r.cached?"cache_hit":"success";
+ const cls=r.error?"bad":r.cached?"good":"";
+ const line=`{"event":"gateway_request","outcome":"<span class="${cls}">${outcome}</span>","tenant":"${tenant}","model":"${r.model}","strategy":"${strategy}","prompt_sha256_12":"${fp}…","cached":${!!r.cached},"cost_usd":${r.cost.toFixed(8)},"avoided_cost_usd":${r.avoided.toFixed(8)},"attempts":${r.attempts.length}}`;
+ el.innerHTML+=line+"\n";el.scrollTop=el.scrollHeight;
+}
+function render(decision,scope,result,threshold){
+ document.getElementById("st-requests").textContent=state.requests;
+ document.getElementById("st-hitrate").textContent=state.lookups?Math.round(state.hits/state.lookups*100)+"%":"—";
+ document.getElementById("st-hitrate-sub").textContent=`${state.hits} hits / ${state.lookups} lookups`;
+ document.getElementById("st-spend").textContent=fmt$(state.spend);
+ document.getElementById("st-avoided").textContent=fmt$(state.avoided);
+ const open=Object.entries(state.breakers).filter(([,b])=>b.state==="open").map(([n])=>n);
+ const pill=document.getElementById("health-pill");
+ pill.className="pill"+(open.length?" bad":"");
+ document.getElementById("health-text").textContent=open.length?`circuit open: ${open.join(", ")}`:"all breakers closed";
+ if(result){
+  const r=document.getElementById("result");
+  if(result.error)r.innerHTML=`<div class="note" style="background:var(--bad-soft);border-color:#fecaca;color:var(--bad)"><b>GatewayError</b> — ${esc(result.error)}</div>`;
+  else r.innerHTML=`<div class="note"><span class="chip ${result.cached?"ok":"accent"}">${result.cached?"cache hit":"model call"}</span>
+   <span class="mono" style="margin-left:8px">${result.model} · cost ${fmt$(result.cost)} · avoided ${fmt$(result.avoided)} · attempts [${result.attempts.join(", ")}]${result.similarity!=null?` · similarity ${result.similarity.toFixed(4)}`:""}</span>
+   <div style="margin-top:8px;color:var(--text)">${esc(result.text)}</div></div>`;
+  document.getElementById("inspector").innerHTML=`<dl class="kv">
+   <dt>Quality floor</dt><dd class="num">${decision.floor.toFixed(2)}</dd>
+   <dt>Route reason</dt><dd class="mono" style="font-size:12px">${esc(decision.reason)}</dd>
+   <dt>Fallback chain</dt><dd class="mono" style="font-size:12px">${decision.chain.map(m=>m.name).join(" → ")}</dd>
+   <dt>Cache scope</dt><dd class="mono" style="font-size:12px">${scope}</dd>
+   <dt>Threshold</dt><dd class="num">${threshold.toFixed(2)}</dd>
+   <dt>Outcome</dt><dd>${result.error?"failure":result.cached?"cache hit":"success"}</dd></dl>`;
+ }
+ /* models + breakers */
+ document.getElementById("models-wrap").innerHTML=`<table><thead><tr><th>Model</th><th>Tier</th><th class="r">Quality</th><th class="r">$/1k in/out</th><th>Breaker</th></tr></thead><tbody>${
+  MODELS.map(m=>{const b=state.breakers[m.name];
+   const chip=b.state==="closed"?'<span class="chip ok">closed</span>':b.state==="open"?'<span class="chip bad">open</span>':'<span class="chip warn">half-open</span>';
+   return`<tr><td class="mono">${m.name}</td><td>${m.tier}</td><td class="r num">${m.quality}</td><td class="r mono" style="font-size:12px">${m.inp} / ${m.out}</td><td>${chip} <span class="num" style="color:var(--faint);font-size:12px">fails ${b.fails} · rejected ${b.rejected}</span></td></tr>`}).join("")}</tbody></table>`;
+ /* cache */
+ document.getElementById("cache-count").textContent=`${state.cache.length} entries · ${state.invalidations} invalidated`;
+ document.getElementById("cache-wrap").innerHTML=state.cache.length?
+  `<table><thead><tr><th>Prompt</th><th>Model</th><th class="r">Hits</th><th></th></tr></thead><tbody>${
+   state.cache.map((e,i)=>`<tr><td>${esc(e.prompt.slice(0,64))}${e.prompt.length>64?"…":""}<div class="mono" style="font-size:11px;color:var(--faint)">${e.scope}</div></td><td class="mono" style="font-size:12px">${e.model}</td><td class="r num">${e.hits}</td><td class="r"><button class="btn small danger" data-evict="${i}">Evict</button></td></tr>`).join("")}</tbody></table>`
+  :'<div class="empty">Cache is empty.</div>';
+ document.querySelectorAll("[data-evict]").forEach(b=>b.onclick=()=>{
+  state.cache.splice(+b.dataset.evict,1);state.invalidations++;render()});
+ /* ledger */
+ const tenants=Object.entries(state.tenants);
+ document.getElementById("ledger-wrap").innerHTML=tenants.length?
+  `<table><thead><tr><th>Tenant</th><th class="r">Requests</th><th class="r">Hits</th><th class="r">Tokens</th><th class="r">Cost</th><th class="r">Avoided</th></tr></thead><tbody>${
+   tenants.map(([name,t])=>`<tr><td class="mono">${name}</td><td class="r num">${t.requests}</td><td class="r num">${t.hits}</td><td class="r num">${t.pt+t.ct}</td><td class="r mono">${fmt$(t.cost)}</td><td class="r mono">${fmt$(t.avoided)}</td></tr>`).join("")}</tbody></table>`
+  :'<div class="empty">No usage yet.</div>';
+ /* chart */
+ const h=state.history.slice(-24);
+ if(h.length){
+  const max=Math.max(...h.map(x=>Math.max(x.cost,x.avoided)),1e-9);
+  const W=640,H=150,pad=8,bw=(W-pad*2)/h.length;
+  const bars=h.map((x,i)=>{const v=x.cached?x.avoided:x.cost,bh=Math.max(2,v/max*(H-30));
+   return`<rect x="${pad+i*bw+2}" y="${H-18-bh}" width="${Math.max(3,bw-5)}" height="${bh}" rx="2" fill="${x.cached?"#d4d4d8":"var(--accent)"}"><title>#${i+1} ${x.cached?"avoided":"spend"} ${fmt$(v)}</title></rect>`}).join("");
+  document.getElementById("chart-wrap").innerHTML=
+   `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart of cost per request">${bars}<line x1="${pad}" y1="${H-18}" x2="${W-pad}" y2="${H-18}" stroke="#e4e4e7"/><text x="${pad}" y="${H-4}" font-size="10" fill="#a1a1aa">request →</text><text x="${W-pad}" y="12" font-size="10" fill="#a1a1aa" text-anchor="end">max ${fmt$(max)}</text></svg>`;
+ }
+}
+document.getElementById("send").onclick=complete;
+document.getElementById("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))complete()});
+document.querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
+ document.getElementById("prompt").value=b.dataset.preset;complete()});
+document.getElementById("threshold").oninput=e=>{
+ document.getElementById("threshold-val").textContent=(+e.target.value).toFixed(2)};
+document.getElementById("invalidate-btn").onclick=()=>{
+ const q=document.getElementById("invalidate-q").value.trim().toLowerCase();
+ if(!q)return;
+ const before=state.cache.length;
+ state.cache=state.cache.filter(e=>!e.prompt.toLowerCase().includes(q));
+ const removed=before-state.cache.length;state.invalidations+=removed;
+ document.getElementById("invalidate-note").textContent=
+  `Invalidated ${removed} entr${removed===1?"y":"ies"} matching "${q}". Next matching prompt pays for a fresh model call.`;
+ render()};
+document.getElementById("reset").onclick=()=>{
+ document.getElementById("result").innerHTML="";
+ document.getElementById("inspector").innerHTML='<div class="empty">Send a request to inspect the decision.</div>';
+ document.getElementById("reqlog").innerHTML='<span class="dim">State reset.</span>';
+ document.getElementById("chart-wrap").innerHTML='<div class="empty">Send a request to see the chart.</div>';
+ reset()};
+document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===b));
+ document.getElementById(b.dataset.nav).scrollIntoView({behavior:"smooth",block:"start"})});
+reset();
 </script>
+
 </body>
 </html>

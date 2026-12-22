@@ -58,3 +58,34 @@ def metrics() -> str:
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "cache_entries": len(gateway.cache)}
+
+
+class InvalidateRequest(BaseModel):
+    scope: str | None = None
+    prompt_contains: str | None = None
+    model: str | None = None
+
+
+@app.post("/cache/invalidate")
+def invalidate_cache(req: InvalidateRequest):
+    """Operator escape hatch: drop matching cached answers immediately."""
+    removed = gateway.invalidate_cache(scope=req.scope,
+                                       prompt_contains=req.prompt_contains,
+                                       model=req.model)
+    return {"invalidated": removed, "cache_entries": len(gateway.cache)}
+
+
+@app.get("/usage")
+def usage(tenant: str | None = None):
+    """Per-tenant/model usage. Durable ledger when configured, else the
+    in-memory accountant for this process."""
+    if gateway.ledger is not None:
+        totals = gateway.ledger.totals(tenant=tenant)
+        return {"source": "sqlite-ledger", "tenant": tenant,
+                "requests": totals.requests, "cache_hits": totals.cache_hits,
+                "cache_hit_rate": round(totals.cache_hit_rate, 4),
+                "cost_usd": totals.cost_usd,
+                "avoided_cost_usd": totals.avoided_cost_usd,
+                "by_tenant": {k: vars(v) for k, v in
+                              gateway.ledger.by_tenant().items()}}
+    return {"source": "in-memory", **gateway.accountant.summary()}

@@ -18,7 +18,7 @@ import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
-from .embeddings import cosine_similarity, embed
+from .embeddings import embed
 
 
 @dataclass
@@ -41,6 +41,7 @@ class CacheStats:
     misses: int = 0
     evictions: int = 0
     expirations: int = 0
+    invalidations: int = 0
 
     @property
     def hit_rate(self) -> float:
@@ -81,7 +82,10 @@ class SemanticCache:
                     continue
                 if entry.scope != scope:
                     continue
-                sim = cosine_similarity(query_vec, entry.embedding)
+                # embed() returns L2-normalised vectors, so cosine
+                # similarity is exactly the dot product — skip the two
+                # norm computations cosine_similarity would redo.
+                sim = sum(x * y for x, y in zip(query_vec, entry.embedding))
                 if sim > best_sim:
                     best, best_key, best_sim = entry, key, sim
             for key in expired:
@@ -117,3 +121,41 @@ class SemanticCache:
     def clear(self) -> None:
         with self._lock:
             self._entries.clear()
+
+    # -- invalidation (v1.1) --------------------------------------------
+    def invalidate(self, *, scope: str | None = None,
+                   prompt_contains: str | None = None,
+                   model: str | None = None) -> int:
+        """Remove matching entries; returns how many were removed.
+
+        All filters are ANDed; no filters clears everything. This is the
+        operational escape hatch for a bad cached answer (wrong fact,
+        leaked system prompt, model behaviour change) — without it the
+        only remedy is waiting for TTL or restarting the process.
+        Matching on ``prompt_contains`` is a case-insensitive substring
+        test against the stored prompt.
+        """
+        needle = prompt_contains.lower() if prompt_contains else None
+        with self._lock:
+            doomed = [
+                key for key, entry in self._entries.items()
+                if (scope is None or entry.scope == scope)
+                and (model is None or entry.model == model)
+                and (needle is None or needle in entry.prompt.lower())
+            ]
+            for key in doomed:
+                del self._entries[key]
+            self.stats.invalidations += len(doomed)
+            return len(doomed)
+
+    def entries_snapshot(self) -> list[dict]:
+        """Metadata for inspection UIs — prompts truncated, no vectors."""
+        now = self._now()
+        with self._lock:
+            return [{
+                "prompt_preview": e.prompt[:80],
+                "model": e.model, "scope": e.scope, "hits": e.hits,
+                "age_s": round(now - e.created_at, 1),
+                "prompt_tokens": e.prompt_tokens,
+                "completion_tokens": e.completion_tokens,
+            } for e in self._entries.values()]
